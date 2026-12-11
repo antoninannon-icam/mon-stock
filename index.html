@@ -312,6 +312,7 @@ select.input{-webkit-appearance:auto;appearance:auto;padding-right:8px}
 .q-title{font-size:14.5px;font-weight:600;margin-bottom:8px}
 .q .chips{flex-wrap:wrap;overflow:visible;padding:0;margin:0}
 .q .chip{height:38px;padding:0 14px}
+.rc-note{font:inherit;font-size:16px;height:auto;min-height:84px;padding:10px 12px;line-height:1.4;resize:vertical}
 .rc-stats{font-size:13px;color:var(--ink-3);background:var(--surface-2);border-radius:var(--r-sm);padding:9px 12px;margin-top:4px}
 .rc-out{width:100%;min-height:220px;height:42dvh;resize:vertical;border:1px solid var(--line-strong);border-radius:var(--r-sm);padding:10px 12px;font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink-2);background:#FBFCFB;outline:none}
 .rc-open{display:flex;gap:8px;margin-top:10px}
@@ -1513,18 +1514,18 @@ async function deleteProduct(pid){
 // ---------- Idée recette ----------
 // Pas d'IA sur le site : on prépare un prompt complet (envies + stock alimentaire) à coller dans Claude, ChatGPT…
 const RC_Q = [
-  { k: 'style',  t: 'Tu as envie de quoi ?',        o: [['healthy','Léger, healthy'],['equilibre','Équilibré'],['gourmand','Gourmand'],['reconfort','Réconfortant']] },
+  { k: 'style',  t: 'Tu as envie de quoi ?',        o: [['healthy','Léger, healthy'],['equilibre','Équilibré'],['gourmand','Gourmand'],['reconfort','Réconfortant'],['atypique','Un truc atypique']] },
   { k: 'time',   t: 'Tu as combien de temps ?',     o: [['15','15 min'],['30','30 min'],['60','1 h'],['long','Pas pressé']] },
   { k: 'people', t: 'Pour combien de personnes ?',  o: [['1','1'],['2','2'],['4','4'],['6','6 et +']] }
 ];
 const RC_TXT = {
-  style:  { healthy: 'léger et healthy (légumes, protéines maigres, peu de matières grasses)', equilibre: 'équilibré, un vrai repas complet', gourmand: 'gourmand, on se fait plaisir', reconfort: 'réconfortant, un plat chaud et généreux' },
+  style:  { healthy: 'léger et healthy (légumes, protéines maigres, peu de matières grasses)', equilibre: 'équilibré, un vrai repas complet', gourmand: 'gourmand, on se fait plaisir', reconfort: 'réconfortant, un plat chaud et généreux', atypique: 'un truc atypique, qui sort de nos habitudes' },
   time:   { '15': '15 minutes maximum', '30': 'environ 30 minutes', '60': "jusqu'à 1 heure", long: 'pas de contrainte de temps' },
   people: { '1': '1 personne', '2': '2 personnes', '4': '4 personnes', '6': '6 personnes ou plus' }
 };
 const RC_DEF = { style: 'equilibre', time: '30', people: '2' };
 const OPEN_TXT = { ENTAME: 'entamé', MOITIE: 'à moitié', PRESQUE: 'presque vide' };
-const rc = { step: 'ask', text: '' };
+const rc = { step: 'ask', text: '', note: '' };
 function rcAns(){
   if (!L.recipe || typeof L.recipe !== 'object') L.recipe = {};
   Object.keys(RC_DEF).forEach(k => { if (!RC_TXT[k][L.recipe[k]]) L.recipe[k] = RC_DEF[k]; });
@@ -1547,6 +1548,7 @@ function rcLine(p){
 }
 function buildPrompt(){
   const a = rcAns(), items = recipeStock(), nUrg = items.filter(isUrgent).length;
+  const note = rc.note.trim().replace(/\s+/g, ' ');
   const groups = new Map();
   items.forEach(p => { const c = catLabel(catById(catOf(p))); if (!groups.has(c)) groups.set(c, []); groups.get(c).push(p); });
   const stock = [...groups.entries()].map(([c, ps]) => `${c} :\n${ps.sort(byName).map(rcLine).join('\n')}`).join('\n\n');
@@ -1557,9 +1559,11 @@ function buildPrompt(){
     `- Style : ${RC_TXT.style[a.style]}`,
     `- Temps de préparation : ${RC_TXT.time[a.time]}`,
     `- Pour : ${RC_TXT.people[a.people]}`,
+    ...(note ? [`- Ma précision (à respecter en priorité) : ${note}`] : []),
     '',
     'Règles :',
     `- Utilise surtout les produits de mon stock ci-dessous${nUrg ? ', en priorité ceux marqués ⚠ qui doivent être consommés vite' : ''}.`,
+    ...(a.style === 'atypique' ? ["- Surprends-moi : évite les grands classiques du quotidien (pâtes bolognaise, croque-monsieur, omelette…). Pioche dans d'autres cuisines du monde, des associations inattendues ou des techniques que je n'utilise pas souvent, tout en restant faisable avec mon stock."] : []),
     "- Tu peux considérer que j'ai toujours sel, poivre et eau.",
     "- S'il manque un ingrédient, indique-le clairement comme « à acheter », 2 au maximum par recette.",
     '- « × N » = nombre d\'unités (paquets, boîtes, bouteilles…), pas des grammes.',
@@ -1579,6 +1583,7 @@ function renderRecipe(){
     $('#rc-sub').textContent = '3 questions, et on prépare le prompt';
     $('#rc-body').innerHTML = RC_Q.map(q => `<div class="q"><div class="q-title">${q.t}</div><div class="chips">${q.o.map(([v, l]) =>
       `<button type="button" class="chip${a[q.k] === v ? ' on' : ''}" data-rc="${q.k}" data-v="${v}" aria-pressed="${a[q.k] === v}">${l}</button>`).join('')}</div></div>`).join('')
+      + `<div class="q"><label class="q-title" for="rc-note" style="display:block">Un commentaire ? <span class="muted" style="font-weight:400">(facultatif)</span></label><textarea class="input rc-note" id="rc-note" rows="3" maxlength="300" placeholder="Ex. pas de poisson, il faut finir le poulet, envie d'asiatique…">${esc(rc.note)}</textarea></div>`
       + `<p class="rc-stats">${items.length} ${plural(items.length, 'produit alimentaire sera mis', 'produits alimentaires seront mis')} dans le prompt${nUrg ? `, dont ${nUrg} à utiliser en priorité` : ''}.</p>`;
     foot.innerHTML = `<button class="btn btn-primary grow" data-rc-act="build"${items.length ? '' : ' disabled'}>Créer le prompt</button>`;
   } else {
@@ -1929,6 +1934,7 @@ function bindEvents(){
 
   // Idée recette
   $('#btn-recipe').addEventListener('click', openRecipe);
+  $('#sheet-recipe').addEventListener('input', e => { if (e.target.id === 'rc-note') rc.note = e.target.value; });
   $('#sheet-recipe').addEventListener('click', e => {
     const c = e.target.closest('[data-rc]');
     if (c){ rcAns()[c.dataset.rc] = c.dataset.v; saveLocalPrefs(); renderRecipe(); return; }
