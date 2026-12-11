@@ -296,6 +296,24 @@ select.input{-webkit-appearance:auto;appearance:auto;padding-right:8px}
 .ac-item.ac-new{color:var(--accent);font-weight:500}
 .match{display:flex;gap:8px;align-items:center;background:var(--accent-soft);color:var(--accent);border-radius:var(--r-sm);padding:9px 12px;font-size:14px;margin:-4px 0 14px}
 
+/* Idée recette */
+.idea-btn{display:flex;align-items:center;gap:12px;width:100%;margin-top:12px;padding:11px 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);cursor:pointer;text-align:left;color:var(--ink)}
+.idea-btn:active{background:var(--surface-2)}
+.idea-ic{width:36px;height:36px;border-radius:10px;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;flex:none}
+.idea-ic svg{width:20px;height:20px}
+.idea-txt{flex:1;min-width:0}
+.idea-txt b{display:block;font-weight:600;font-size:15px}
+.idea-txt span{font-size:13px;color:var(--ink-3)}
+.idea-btn .chev{font-size:20px}
+.q{margin-bottom:18px}
+.q-title{font-size:14.5px;font-weight:600;margin-bottom:8px}
+.q .chips{flex-wrap:wrap;overflow:visible;padding:0;margin:0}
+.q .chip{height:38px;padding:0 14px}
+.rc-stats{font-size:13px;color:var(--ink-3);background:var(--surface-2);border-radius:var(--r-sm);padding:9px 12px;margin-top:4px}
+.rc-out{width:100%;min-height:220px;height:42dvh;resize:vertical;border:1px solid var(--line-strong);border-radius:var(--r-sm);padding:10px 12px;font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink-2);background:#FBFCFB;outline:none}
+.rc-open{display:flex;gap:8px;margin-top:10px}
+.rc-open .btn{flex:1;padding:0 8px;font-size:14px}
+
 /* Toast */
 .toast{position:fixed;left:50%;bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 12px);transform:translate(-50%,16px);background:var(--ink);color:var(--bg);padding:11px 8px 11px 16px;border-radius:var(--r);display:flex;gap:6px;align-items:center;font-size:14.5px;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;z-index:300;width:max-content;max-width:calc(100% - 32px);box-shadow:0 6px 24px rgba(0,0,0,.18)}
 body.has-cta .toast{bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 80px)}
@@ -324,6 +342,11 @@ body.has-cta .toast{bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
         <input id="search" class="search" type="search" placeholder="Rechercher dans les placards…" autocomplete="off" enterkeyhint="search">
       </div>
+      <button class="idea-btn" id="btn-recipe" hidden>
+        <span class="idea-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 13.5h12M6.5 13.5V18a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2v-4.5"/><path d="M7 13.5A4 4 0 0 1 8.2 6a4.5 4.5 0 0 1 7.6 0A4 4 0 0 1 17 13.5"/></svg></span>
+        <span class="idea-txt"><b>Idée recette</b><span>Ton stock en prompt, pour ton IA</span></span>
+        <span class="chev">›</span>
+      </button>
       <div id="watch"></div>
       <div class="chips" id="chips"></div>
       <div id="stock-list"></div>
@@ -374,7 +397,7 @@ body.has-cta .toast{bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 
           <button class="menu-row" id="btn-import"><span>Importer une sauvegarde</span></button>
         </div>
       </div>
-      <p class="foot-note">Mon Stock V0.3</p>
+      <p class="foot-note">Mon Stock V0.4</p>
     </section>
   </main>
 </div>
@@ -432,6 +455,15 @@ body.has-cta .toast{bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 
     <div class="sheet-head"><div class="grow"><h2 class="sheet-title" id="rv-title">Avant de ranger</h2><div class="sheet-sub" id="rv-sub"></div></div><button class="icon-btn" data-close aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <div class="sheet-body" id="rv-body"></div>
     <div class="sheet-foot"><button class="btn btn-primary grow" id="btn-rv-commit">Ranger</button></div>
+  </div>
+</div>
+
+<!-- Idée recette -->
+<div class="sheet-backdrop" id="sheet-recipe" data-sheet="recipe">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="rc-title">
+    <div class="sheet-head"><div class="grow"><h2 class="sheet-title" id="rc-title">Idée recette</h2><div class="sheet-sub" id="rc-sub">3 questions, et on prépare le prompt</div></div><button class="icon-btn" data-close aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="sheet-body" id="rc-body"></div>
+    <div class="sheet-foot" id="rc-foot"></div>
   </div>
 </div>
 
@@ -1057,6 +1089,7 @@ function renderStock(){
   const urgent = urgentList(), opened = S.products.filter(p => p.open_items.length);
   if ((ui.filter === 'urgent' && !urgent.length) || (ui.filter === 'open' && !opened.length) || !['all','urgent','open'].includes(ui.filter)) ui.filter = 'all';
   const q = norm(ui.search);
+  $('#btn-recipe').hidden = !!q || ui.filter !== 'all' || !recipeStock().length;
 
   // Carte "à consommer en priorité"
   const w = $('#watch');
@@ -1474,6 +1507,110 @@ async function deleteProduct(pid){
   toast(`${p.name} supprimé`, { actions: [{ label: 'Annuler', fn: () => restore(snap) }] });
 }
 
+// ---------- Idée recette ----------
+// Pas d'IA sur le site : on prépare un prompt complet (envies + stock alimentaire) à coller dans Claude, ChatGPT…
+const RC_Q = [
+  { k: 'style',  t: 'Tu as envie de quoi ?',        o: [['healthy','Léger, healthy'],['equilibre','Équilibré'],['gourmand','Gourmand'],['reconfort','Réconfortant']] },
+  { k: 'time',   t: 'Tu as combien de temps ?',     o: [['15','15 min'],['30','30 min'],['60','1 h'],['long','Pas pressé']] },
+  { k: 'people', t: 'Pour combien de personnes ?',  o: [['1','1'],['2','2'],['4','4'],['6','6 et +']] }
+];
+const RC_TXT = {
+  style:  { healthy: 'léger et healthy (légumes, protéines maigres, peu de matières grasses)', equilibre: 'équilibré, un vrai repas complet', gourmand: 'gourmand, on se fait plaisir', reconfort: 'réconfortant, un plat chaud et généreux' },
+  time:   { '15': '15 minutes maximum', '30': 'environ 30 minutes', '60': "jusqu'à 1 heure", long: 'pas de contrainte de temps' },
+  people: { '1': '1 personne', '2': '2 personnes', '4': '4 personnes', '6': '6 personnes ou plus' }
+};
+const RC_DEF = { style: 'equilibre', time: '30', people: '2' };
+const OPEN_TXT = { ENTAME: 'entamé', MOITIE: 'à moitié', PRESQUE: 'presque vide' };
+const rc = { step: 'ask', text: '' };
+function rcAns(){
+  if (!L.recipe || typeof L.recipe !== 'object') L.recipe = {};
+  Object.keys(RC_DEF).forEach(k => { if (!RC_TXT[k][L.recipe[k]]) L.recipe[k] = RC_DEF[k]; });
+  return L.recipe;
+}
+// Seulement ce qui se mange : on écarte hygiène, ménage, bricolage
+const NON_FOOD = /hygien|entretien|menage|brico|nettoy|linge/;
+function isFoodCat(id){ return !['hygiene','house','diy'].includes(id) && !NON_FOOD.test(norm(catLabel(catById(id)))); }
+function recipeStock(){ return S.products.filter(p => total(p) > 0 && isFoodCat(catOf(p))); }
+function isUrgent(p){ const d = bestDLC(p); return !!d && dlcStatus(d) !== 'ok'; }
+function rcLine(p){
+  const no = p.open_items.length, d = bestDLC(p), s = d ? dlcStatus(d) : '', parts = [];
+  if (no === 1) parts.push(`dont 1 ouvert ${OPEN_TXT[p.open_items[0].state] || ''}`.trim());
+  else if (no > 1) parts.push(`dont ${no} ouverts`);
+  if (d && s === 'ok') parts.push(`avant le ${fmtDate(d)}`);
+  let line = `- ${p.name} × ${total(p)}${parts.length ? ` (${parts.join(', ')})` : ''}`;
+  if (s === 'warn') line += ` ⚠ à utiliser en priorité, avant le ${fmtDate(d)}`;
+  if (s === 'bad') line += ` ⚠ date dépassée (${fmtDate(d)}), à vérifier avant d'utiliser`;
+  return line;
+}
+function buildPrompt(){
+  const a = rcAns(), items = recipeStock(), nUrg = items.filter(isUrgent).length;
+  const groups = new Map();
+  items.forEach(p => { const c = catLabel(catById(catOf(p))); if (!groups.has(c)) groups.set(c, []); groups.get(c).push(p); });
+  const stock = [...groups.entries()].map(([c, ps]) => `${c} :\n${ps.sort(byName).map(rcLine).join('\n')}`).join('\n\n');
+  return [
+    "Tu es un cuisinier pratique et créatif. Propose-moi 3 idées de recettes à faire avec ce que j'ai déjà à la maison.",
+    '',
+    "Ce que j'ai envie de manger :",
+    `- Style : ${RC_TXT.style[a.style]}`,
+    `- Temps de préparation : ${RC_TXT.time[a.time]}`,
+    `- Pour : ${RC_TXT.people[a.people]}`,
+    '',
+    'Règles :',
+    `- Utilise surtout les produits de mon stock ci-dessous${nUrg ? ', en priorité ceux marqués ⚠ qui doivent être consommés vite' : ''}.`,
+    "- Tu peux considérer que j'ai toujours sel, poivre et eau.",
+    "- S'il manque un ingrédient, indique-le clairement comme « à acheter », 2 au maximum par recette.",
+    '- « × N » = nombre d\'unités (paquets, boîtes, bouteilles…), pas des grammes.',
+    "- Ignore ce qui ne se mange pas, s'il y en a dans la liste.",
+    '',
+    'Pour chaque recette : le nom, le temps total, les ingrédients avec les quantités, et les étapes en quelques lignes. Commence par la liste des 3 idées avec une phrase chacune, puis détaille-les.',
+    '',
+    `Mon stock au ${new Date().toLocaleDateString('fr-FR')} (${items.length} produits) :`,
+    '',
+    stock
+  ].join('\n');
+}
+function renderRecipe(){
+  const a = rcAns(), foot = $('#rc-foot');
+  if (rc.step === 'ask'){
+    const items = recipeStock(), nUrg = items.filter(isUrgent).length;
+    $('#rc-sub').textContent = '3 questions, et on prépare le prompt';
+    $('#rc-body').innerHTML = RC_Q.map(q => `<div class="q"><div class="q-title">${q.t}</div><div class="chips">${q.o.map(([v, l]) =>
+      `<button type="button" class="chip${a[q.k] === v ? ' on' : ''}" data-rc="${q.k}" data-v="${v}" aria-pressed="${a[q.k] === v}">${l}</button>`).join('')}</div></div>`).join('')
+      + `<p class="rc-stats">${items.length} ${plural(items.length, 'produit alimentaire sera mis', 'produits alimentaires seront mis')} dans le prompt${nUrg ? `, dont ${nUrg} à utiliser en priorité` : ''}.</p>`;
+    foot.innerHTML = `<button class="btn btn-primary grow" data-rc-act="build"${items.length ? '' : ' disabled'}>Créer le prompt</button>`;
+  } else {
+    $('#rc-sub').textContent = 'Copie-le et colle-le dans ton IA (Claude, ChatGPT…)';
+    $('#rc-body').innerHTML = `<textarea class="rc-out" id="rc-out" readonly aria-label="Prompt généré">${esc(rc.text)}</textarea>
+      <div class="rc-open"><button class="btn" data-rc-act="claude">Claude</button><button class="btn" data-rc-act="chatgpt">ChatGPT</button>${navigator.share ? '<button class="btn" data-rc-act="share">Partager…</button>' : ''}</div>
+      <p class="hint">Les boutons copient le prompt puis ouvrent l'IA. S'il n'apparaît pas tout seul, il suffit de le coller.</p>`;
+    foot.innerHTML = `<button class="btn btn-ghost" data-rc-act="back">Modifier</button><button class="btn btn-primary grow" data-rc-act="copy">Copier le prompt</button>`;
+  }
+}
+function openRecipe(){ rc.step = 'ask'; renderRecipe(); openSheet('recipe'); $('#rc-body').scrollTop = 0; }
+function copyPrompt(){
+  const t = rc.text;
+  const fallback = () => {
+    try { const ta = $('#rc-out'); ta.removeAttribute('readonly'); ta.select(); const ok = document.execCommand('copy'); ta.setAttribute('readonly', ''); ta.blur(); return ok; } catch { return false; }
+  };
+  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t).then(() => true, fallback);
+  return Promise.resolve(fallback());
+}
+// Le prompt est copié avant d'ouvrir l'IA : si le pré-remplissage ne marche pas (appli mobile…), on colle.
+function openAI(base){
+  copyPrompt();
+  const q = encodeURIComponent(rc.text);
+  window.open(q.length < 7000 ? base + q : base.split('?')[0], '_blank', 'noopener');
+  toast('Prompt copié');
+}
+async function recipeAction(act){
+  if (act === 'build'){ rc.text = buildPrompt(); rc.step = 'out'; renderRecipe(); $('#rc-body').scrollTop = 0; }
+  else if (act === 'back'){ rc.step = 'ask'; renderRecipe(); }
+  else if (act === 'copy'){ toast(await copyPrompt() ? 'Prompt copié, colle-le dans ton IA' : 'Sélectionne le texte et copie-le'); }
+  else if (act === 'claude') openAI('https://claude.ai/new?q=');
+  else if (act === 'chatgpt') openAI('https://chatgpt.com/?q=');
+  else if (act === 'share'){ try { await navigator.share({ title: 'Idée recette', text: rc.text }); } catch {} }
+}
+
 // ---------- Saisie des dates limites (commune à tous les écrans) ----------
 function applyDlc(key, iso){
   const [kind, ...rest] = key.split(':'), arg = rest.join(':');
@@ -1785,6 +1922,15 @@ function bindEvents(){
       const name = await askNewRayon(r.category); if (name) r.subcategory = name;
     } else r.subcategory = el.value;
     saveReview(); renderReview();
+  });
+
+  // Idée recette
+  $('#btn-recipe').addEventListener('click', openRecipe);
+  $('#sheet-recipe').addEventListener('click', e => {
+    const c = e.target.closest('[data-rc]');
+    if (c){ rcAns()[c.dataset.rc] = c.dataset.v; saveLocalPrefs(); renderRecipe(); return; }
+    const b = e.target.closest('[data-rc-act]');
+    if (b && !b.disabled) recipeAction(b.dataset.rcAct);
   });
 
   // Dialogue
