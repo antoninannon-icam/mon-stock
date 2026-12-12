@@ -334,6 +334,18 @@ select.input{-webkit-appearance:auto;appearance:auto;padding-right:8px}
 .back{display:inline-flex;align-items:center;gap:2px;height:40px;border:0;background:none;color:var(--accent);font:inherit;font-size:15px;font-weight:700;padding:0;cursor:pointer;margin-top:6px}
 .back svg{width:18px;height:18px}
 
+/* Connexion */
+.auth{position:fixed;inset:0;z-index:500;background:var(--bg);overflow-y:auto;display:flex;justify-content:center;padding:calc(env(safe-area-inset-top) + 48px) 24px 32px}
+.auth-box{width:100%;max-width:380px}
+.auth-logo{width:72px;height:72px;border-radius:18px;display:block}
+.auth-title{font-size:32px;font-weight:800;letter-spacing:-.02em;margin:18px 0 0}
+.auth-sub{color:var(--ink-2);font-size:15.5px;margin-top:6px}
+.auth-form{margin-top:18px}
+.auth-err{color:var(--bad);font-size:14px;min-height:20px;margin:10px 0 4px}
+.auth-btn{height:50px;border-radius:14px;margin-top:4px}
+#auth-foyer .auth-btn{margin-top:22px}
+.auth-or{text-align:center;color:var(--ink-3);font-size:14px;margin:22px 0 10px}
+
 /* Idée recette */
 .idea-btn{display:flex;align-items:center;gap:12px;width:100%;margin-top:12px;padding:11px 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);cursor:pointer;text-align:left;color:var(--ink)}
 .idea-btn:active{background:var(--surface-2)}
@@ -433,13 +445,19 @@ body.has-cta .toast{bottom:calc(var(--tabbar-h) + var(--tabbar-gap) + env(safe-a
         <button class="btn btn-ghost btn-sm add-link" id="btn-add-cat">Nouvelle catégorie</button>
       </div>
       <div class="group">
+        <div class="group-h">Compte</div>
+        <div class="card">
+          <div class="setting-line"><span id="acc-email" style="min-width:0;overflow:hidden;text-overflow:ellipsis"></span><button class="btn btn-sm btn-ghost danger" id="btn-logout">Se déconnecter</button></div>
+        </div>
+      </div>
+      <div class="group">
         <div class="group-h">Sauvegarde</div>
         <div class="card">
           <button class="menu-row" id="btn-export"><span>Exporter les données</span><span class="muted small">.json</span></button>
           <button class="menu-row" id="btn-import"><span>Importer une sauvegarde</span></button>
         </div>
       </div>
-      <p class="foot-note">Mon Stock V0.7</p>
+      <p class="foot-note">Mon Stock V0.8</p>
     </section>
   </main>
 </div>
@@ -454,6 +472,34 @@ body.has-cta .toast{bottom:calc(var(--tabbar-h) + var(--tabbar-gap) + env(safe-a
   </div>
 </nav>
 
+<div class="auth" id="auth" hidden>
+  <div class="auth-box">
+    <img src="apple-touch-icon.png" class="auth-logo" alt="">
+    <h1 class="auth-title">Mon Stock</h1>
+    <div id="auth-login">
+      <p class="auth-sub">Le stock de la maison et la liste de courses, partagés avec ton foyer.</p>
+      <div class="seg" style="margin-top:20px"><button type="button" class="on" data-auth-mode="in">Se connecter</button><button type="button" data-auth-mode="up">Créer un compte</button></div>
+      <form id="auth-form" class="auth-form" autocomplete="on">
+        <label class="label" for="auth-email">E-mail</label>
+        <input class="input" id="auth-email" type="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" placeholder="toi@exemple.fr">
+        <label class="label" for="auth-pass" style="margin-top:12px">Mot de passe</label>
+        <input class="input" id="auth-pass" type="password" autocomplete="current-password" placeholder="Ton mot de passe">
+        <p class="auth-err" id="auth-err" role="alert"></p>
+        <button class="btn btn-primary btn-block auth-btn" id="auth-submit" type="submit">Se connecter</button>
+      </form>
+    </div>
+    <div id="auth-foyer" hidden>
+      <p class="auth-sub">Dernière étape : ton foyer. C'est lui qui partage le stock et la liste de courses.</p>
+      <button class="btn btn-primary btn-block auth-btn" id="af-create" type="button">Créer mon foyer</button>
+      <div class="auth-or">ou rejoins celui de ta famille</div>
+      <form class="quick-add" id="af-join" autocomplete="off">
+        <input class="input" id="af-code" maxlength="8" placeholder="Code à 8 caractères" autocapitalize="characters" spellcheck="false">
+        <button class="btn" type="submit">Rejoindre</button>
+      </form>
+      <button class="link" id="af-logout" type="button" style="margin-top:18px">Changer de compte</button>
+    </div>
+  </div>
+</div>
 <input type="file" id="import-file" accept="application/json,.json" hidden>
 <div class="toast" id="toast" role="status" aria-live="polite"><span id="toast-msg"></span><span id="toast-actions"></span></div>
 
@@ -881,12 +927,7 @@ function restore(snap){ const o = JSON.parse(snap); mutate(() => { S.products = 
 // ============================================================
 // Foyer & synchronisation (fusion article par article)
 // ============================================================
-function genCode(){ const c = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; return Array.from({ length: 8 }, () => c[Math.floor(Math.random() * c.length)]).join(''); }
-function getFoyerId(){
-  let id = null; try { id = localStorage.getItem(K.foyer); } catch {}
-  if (!id){ id = genCode(); try { localStorage.setItem(K.foyer, id); } catch {} }
-  return id;
-}
+function getFoyerId(){ try { return localStorage.getItem(K.foyer) || ''; } catch { return ''; } }
 function setSync(state, label){ const el = $('#sync'); el.dataset.state = state; $('#sync-label').textContent = label; }
 
 const byId = (a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
@@ -918,6 +959,7 @@ async function sync({ replace = false } = {}){
   clearTimeout(syncTimer);
   if (!sb){ setSync('idle', 'Local'); return; }
   if (!navigator.onLine){ setSync('idle', 'Hors ligne'); return; }
+  if (!session || !getFoyerId()){ setSync('idle', 'Non connecté'); return; }
   if (syncing){ syncAgain = true; return; }
   syncing = true;
   if (!pending) setSync('busy', 'Synchro…');
@@ -973,7 +1015,7 @@ async function sync({ replace = false } = {}){
 // Temps réel : nécessite d'activer Realtime sur les 3 tables dans Supabase (sinon, synchro toutes les 30 s).
 let channel = null, remoteTimer = null;
 function subscribeRealtime(){
-  if (!sb) return;
+  if (!sb || !session || !getFoyerId()) return;
   try {
     if (channel) sb.removeChannel(channel);
     const f = getFoyerId();
@@ -1776,9 +1818,10 @@ function applyDlc(key, iso){
 // Réglages
 // ============================================================
 const isWeb = /^https?:$/.test(location.protocol);
-function inviteURL(){ return location.origin + location.pathname + '?foyer=' + getFoyerId(); }
+function inviteURL(){ return location.origin + location.pathname + '?foyer=' + (foyerInvite || getFoyerId()); }
 function renderSettings(){
-  $('#foyer-code').textContent = getFoyerId();
+  $('#foyer-code').textContent = foyerInvite || getFoyerId() || '--------';
+  $('#acc-email').textContent = session && session.user ? session.user.email : '';
   const me = $('#me'); if (document.activeElement !== me) me.value = L.me || '';
   const wd = $('#warn-days'); if (document.activeElement !== wd) wd.value = S.settings.warnDays;
   const cats = S.categories.filter(c => c.id !== 'uncategorized');
@@ -1804,7 +1847,7 @@ async function renderQR(){
   } catch {}
 }
 async function invite(){
-  const code = getFoyerId();
+  const code = foyerInvite || getFoyerId();
   const text = `Rejoins notre stock de la maison sur Mon Stock${isWeb ? '' : ` avec le code ${code}`}`;
   if (navigator.share){
     try { await navigator.share(isWeb ? { title: 'Mon Stock', text, url: inviteURL() } : { title: 'Mon Stock', text }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
@@ -1812,36 +1855,149 @@ async function invite(){
   try { await navigator.clipboard.writeText(isWeb ? inviteURL() : code); toast(isWeb ? "Lien d'invitation copié" : 'Code copié'); }
   catch { toast(`Code du foyer : ${code}`, { duration: 6000 }); }
 }
-async function joinFoyerCode(code){
-  if (!sb){ toast('Synchronisation indisponible pour le moment'); return; }
-  try { localStorage.setItem(K.foyer, code); } catch {}
+// Passer sur un autre foyer : le stock de cet appareil est remplacé par le sien
+async function switchFoyer(fid){
+  try { localStorage.setItem(K.foyer, fid); } catch {}
   S.products = []; S.knownRefs = {}; S.shoppingList = []; S.tomb = { p:{}, s:{} };
   setCfgDirty(false); setPending(false); writeLocal(); renderAll();
-  await sync({ replace: true });
-  subscribeRealtime(); qrFor = '';
-  if (ui.view === 'settings') renderSettings();
-  toast(`Foyer ${code} rejoint`);
+  await enterFoyer(fid, { replace: true });
+}
+async function joinByCode(code){
+  const { data, error } = await sb.rpc('join_foyer', { code });
+  if (error){ toast(/inconnu/.test(error.message || '') ? "Ce code ne correspond à aucun foyer" : 'Impossible de rejoindre le foyer pour le moment'); return null; }
+  return data;
 }
 async function joinFoyer(){
   const code = $('#join-code').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
   if (code.length !== 8){ toast('Le code doit contenir 8 caractères'); return; }
-  if (code === getFoyerId()){ toast('Tu es déjà dans ce foyer'); return; }
+  if (code === foyerInvite){ toast('Tu es déjà dans ce foyer'); return; }
   const ok = await dialog({ title: `Rejoindre le foyer ${code} ?`, message: 'Le stock et la liste de cet appareil seront remplacés par ceux du foyer.', okLabel: 'Rejoindre' });
   if (!ok) return;
+  const fid = await joinByCode(code); if (!fid) return;
   $('#join-code').value = '';
-  joinFoyerCode(code);
+  await switchFoyer(fid);
+  toast('Foyer rejoint');
 }
-// Lien d'invitation : ?foyer=CODE
-async function checkInviteLink(){
+async function logout(){
+  const ok = await dialog({ title: 'Se déconnecter ?', message: "Le stock ne sera plus affiché sur cet appareil. Il reste enregistré dans ton foyer : reconnecte-toi pour le retrouver.", okLabel: 'Se déconnecter', danger: true });
+  if (!ok) return;
+  if (pending) await sync();
+  try { await sb.auth.signOut(); } catch {}
+  try { Object.values(K).forEach(k => localStorage.removeItem(k)); } catch {}
+  location.reload();
+}
+
+// ============================================================
+// Connexion (e-mail + mot de passe) et choix du foyer
+// ============================================================
+let session = null, foyerInvite = '', authMode = 'in';
+const INVITE_KEY = 'monstock_invite';
+function showAuth(step){
+  $('#auth').hidden = !step;
+  document.body.classList.toggle('noscroll', !!step);
+  $('#auth-login').hidden = step !== 'login';
+  $('#auth-foyer').hidden = step !== 'foyer';
+  if (step === 'login') setAuthMode(authMode);
+  if (step === 'foyer'){
+    const inv = sessionStorage.getItem(INVITE_KEY) || '';
+    $('#af-code').value = inv;
+  }
+}
+function setAuthMode(m){
+  authMode = m;
+  document.querySelectorAll('[data-auth-mode]').forEach(b => b.classList.toggle('on', b.dataset.authMode === m));
+  $('#auth-pass').autocomplete = m === 'up' ? 'new-password' : 'current-password';
+  $('#auth-pass').placeholder = m === 'up' ? '6 caractères minimum' : 'Ton mot de passe';
+  $('#auth-submit').textContent = m === 'up' ? 'Créer mon compte' : 'Se connecter';
+  $('#auth-err').textContent = '';
+}
+function authError(e){
+  const m = String((e && e.message) || e || '');
+  if (/invalid login/i.test(m)) return 'E-mail ou mot de passe incorrect.';
+  if (/already registered|already exists/i.test(m)) return 'Un compte existe déjà avec cet e-mail : connecte-toi.';
+  if (/at least 6|password should/i.test(m)) return 'Le mot de passe doit faire au moins 6 caractères.';
+  if (/not confirmed/i.test(m)) return "Ton e-mail n'est pas encore confirmé.";
+  if (/valid email|invalid.*email|unable to validate email/i.test(m)) return 'Cette adresse e-mail ne semble pas valide.';
+  if (/rate limit|too many/i.test(m)) return 'Trop de tentatives, réessaie dans quelques minutes.';
+  if (/fetch|network/i.test(m)) return 'Pas de connexion internet.';
+  return 'Ça n’a pas marché : ' + m;
+}
+async function submitAuth(e){
+  e.preventDefault();
+  const email = $('#auth-email').value.trim(), password = $('#auth-pass').value;
+  const err = $('#auth-err'), btn = $('#auth-submit');
+  if (!email || !password){ err.textContent = 'Indique ton e-mail et ton mot de passe.'; return; }
+  btn.disabled = true; err.textContent = '';
+  try {
+    const r = authMode === 'up' ? await sb.auth.signUp({ email, password }) : await sb.auth.signInWithPassword({ email, password });
+    if (r.error) throw r.error;
+    if (!r.data.session){ err.textContent = "Compte créé, mais Supabase demande de confirmer l'e-mail avant de se connecter."; return; }
+    session = r.data.session;
+    await afterLogin();
+  } catch (x) { err.textContent = authError(x); }
+  finally { btn.disabled = false; }
+}
+// Une fois connecté : on retrouve le foyer de ce compte, ou celui de cet appareil, ou on en choisit un
+async function afterLogin(){
+  const local = getFoyerId(), invite = sessionStorage.getItem(INVITE_KEY);
+  if (invite){
+    sessionStorage.removeItem(INVITE_KEY);
+    const fid = await joinByCode(invite);
+    if (fid && fid === local) return enterFoyer(fid);
+    if (fid){
+      const empty = !S.products.length && !S.shoppingList.length;
+      const ok = empty || await dialog({ title: 'Rejoindre ce foyer ?', message: "On t'invite à partager un stock. Celui de cet appareil sera remplacé.", okLabel: 'Rejoindre' });
+      if (ok){ showAuth(null); return switchFoyer(fid); }
+    }
+  }
+  const { data: mem, error } = await sb.from('foyer_membres').select('foyer_id').eq('user_id', session.user.id);
+  if (error){ if (local) return enterFoyer(local); toast('Connexion au serveur impossible pour le moment'); return; }
+  const ids = (mem || []).map(m => m.foyer_id);
+  if (local && ids.includes(local)) return enterFoyer(local);
+  // Appareil déjà utilisé avant les comptes : son foyer est rattaché au compte
+  if (local){ const { data: fid } = await sb.rpc('join_foyer', { code: local }); if (fid) return enterFoyer(fid); }
+  if (ids.length){ showAuth(null); return switchFoyer(ids[0]); }
+  showAuth('foyer');
+}
+async function enterFoyer(fid, { replace = false } = {}){
+  try { localStorage.setItem(K.foyer, fid); } catch {}
+  showAuth(null);
+  const { data } = await sb.from('foyers').select('invite_code').eq('id', fid).maybeSingle();
+  foyerInvite = (data && data.invite_code) || fid;
+  qrFor = '';
+  if (ui.view === 'settings') renderSettings();
+  await sync({ replace });
+  subscribeRealtime();
+}
+async function createFoyer(){
+  const b = $('#af-create'); b.disabled = true;
+  const { data, error } = await sb.rpc('create_foyer');
+  b.disabled = false;
+  if (error){ toast('Impossible de créer le foyer pour le moment'); return; }
+  await enterFoyer(data); // ce qui était déjà sur l'appareil part dans le nouveau foyer
+  toast('Ton foyer est prêt');
+}
+async function joinFromSetup(e){
+  e.preventDefault();
+  const code = $('#af-code').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (code.length !== 8){ toast('Le code doit contenir 8 caractères'); return; }
+  const fid = await joinByCode(code); if (!fid) return;
+  showAuth(null);
+  await switchFoyer(fid);
+  toast('Foyer rejoint');
+}
+async function boot(){
+  // Lien d'invitation ?foyer=CODE : gardé le temps de se connecter
   const m = location.search.match(/[?&]foyer=([A-Za-z0-9]{8})/);
-  if (!m) return;
-  const code = m[1].toUpperCase();
-  try { history.replaceState(null, '', location.pathname + location.hash); } catch {}
-  if (code === getFoyerId()) return;
-  if (!S.products.length && !S.shoppingList.length) return joinFoyerCode(code);
-  const ok = await dialog({ title: `Rejoindre le foyer ${code} ?`, message: "On t'invite à partager un stock. Celui de cet appareil sera remplacé.", okLabel: 'Rejoindre' });
-  if (ok) joinFoyerCode(code);
+  if (m){ try { sessionStorage.setItem(INVITE_KEY, m[1].toUpperCase()); history.replaceState(null, '', location.pathname + location.hash); } catch {} }
+  if (!sb){ setSync('idle', 'Local'); return; }
+  const { data } = await sb.auth.getSession();
+  session = data.session;
+  sb.auth.onAuthStateChange((ev, s) => { session = s; });
+  if (!session){ showAuth('login'); return; }
+  await afterLogin();
 }
+
 async function addCategory(){
   const name = await dialog({ title: 'Nouvelle catégorie', input: { placeholder: 'Surgelés' }, okLabel: 'Créer' });
   if (!name) return;
@@ -2078,6 +2234,12 @@ function bindEvents(){
 
   // Réglages
   $('#btn-invite').addEventListener('click', invite);
+  $('#btn-logout').addEventListener('click', logout);
+  document.querySelectorAll('[data-auth-mode]').forEach(b => b.addEventListener('click', () => setAuthMode(b.dataset.authMode)));
+  $('#auth-form').addEventListener('submit', submitAuth);
+  $('#af-create').addEventListener('click', createFoyer);
+  $('#af-join').addEventListener('submit', joinFromSetup);
+  $('#af-logout').addEventListener('click', async () => { try { await sb.auth.signOut(); } catch {} session = null; showAuth('login'); });
   $('#btn-join').addEventListener('click', joinFoyer);
   $('#me').addEventListener('change', e => { L.me = e.target.value.trim().slice(0, 30); saveLocalPrefs(); toast(L.me ? `Bonjour ${L.me} !` : 'Prénom effacé'); });
   $('#warn-days').addEventListener('change', e => { S.settings.warnDays = clampInt(e.target.value, 1, 90); e.target.value = S.settings.warnDays; setCfgDirty(true); commit(); });
@@ -2108,9 +2270,7 @@ bindEvents();
 migrateReviewDraft();
 setView('stock');
 renderAll();
-sync();
-subscribeRealtime();
-checkInviteLink();
+boot();
 </script>
 </body>
 </html>
