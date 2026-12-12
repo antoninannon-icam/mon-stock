@@ -1,0 +1,8 @@
+{
+  // Configuration Cloudflare : le site est servi tel quel, sans étape de build
+  "name": "mon-stock",
+  "compatibility_date": "2026-12-12",
+  "assets": {
+    "directory": "."
+  }
+}
