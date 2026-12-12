@@ -260,7 +260,7 @@ select.input{-webkit-appearance:auto;appearance:auto;padding-right:8px}
 @media (max-width:420px){.rv-more{padding-left:12px}}
 .rv.in-list .rv-more{padding-left:48px}
 .rv.in-list .check-box{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.bk-ghost{display:flex;align-items:center;gap:8px;width:100%;min-height:46px;margin-top:8px;padding:0 14px;border:1px dashed var(--line-strong);border-radius:var(--r);background:none;color:var(--accent);font-size:14.5px;font-weight:500;cursor:pointer;text-align:left}
+.bk-ghost{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;margin-top:10px;padding:0 14px;border:1px dashed var(--line-strong);border-radius:var(--r);background:none;color:var(--accent);font-size:14.5px;font-weight:500;cursor:pointer;text-align:left}
 .bk-ghost svg{width:18px;height:18px;flex:none}
 .bk-ghost:active{background:var(--surface-2)}
 #bk-form{margin-top:8px}
@@ -309,7 +309,9 @@ select.input{-webkit-appearance:auto;appearance:auto;padding-right:8px}
 .hero{background:var(--accent);color:#fff;border-radius:22px;padding:18px 18px 16px;margin-top:14px;display:grid;gap:12px}
 .hero-k{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:600;color:#BFE3D3}
 .hero-k button{background:none;border:0;padding:4px 0;color:#fff;font:inherit;font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
-.hero-t{font-size:24px;font-weight:800;line-height:1.15;margin:2px 0 0;letter-spacing:-.01em}
+.hero-h{margin:2px 0 0}
+.hero-t{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:0;border:0;background:none;color:#fff;font:inherit;font-size:24px;font-weight:800;line-height:1.15;letter-spacing:-.01em;text-align:left;cursor:pointer}
+.hero-t .chev{width:auto;font-size:30px;color:#BFE3D3;flex:none}
 .hero-chips{display:flex;flex-wrap:wrap;gap:6px}
 .hero-chip{font:inherit;font-size:13px;font-weight:600;padding:7px 11px;border-radius:999px;border:0;background:rgba(255,255,255,.14);color:#fff;cursor:pointer}
 .hero-chip.late{background:rgba(240,169,59,.38)}
@@ -325,6 +327,10 @@ select.input{-webkit-appearance:auto;appearance:auto;padding-right:8px}
 .zone-head{border-radius:18px;padding:16px;margin-top:4px}
 .zone-head h2{margin:0;font-size:24px;font-weight:800;letter-spacing:-.01em}
 .zone-head p{font-size:14px;font-weight:600;margin-top:2px}
+.ray-h{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;padding:10px 2px 6px;border:0;background:none;font:inherit;font-size:15px;font-weight:800;color:var(--ink);text-align:left;cursor:pointer}
+.ray-h .ray-l{flex:1;min-width:0}
+.ray-h .num{font-weight:600}
+.ray-h + .list{margin-bottom:6px}
 .back{display:inline-flex;align-items:center;gap:2px;height:40px;border:0;background:none;color:var(--accent);font:inherit;font-size:15px;font-weight:700;padding:0;cursor:pointer;margin-top:6px}
 .back svg{width:18px;height:18px}
 
@@ -385,15 +391,15 @@ body.has-cta .toast{bottom:calc(var(--tabbar-h) + var(--tabbar-gap) + env(safe-a
         <button class="btn btn-primary" type="submit">Ajouter</button>
       </form>
       <div id="qa-ac"></div>
-      <div id="shop-list"></div>
       <div class="bk-add">
-        <button type="button" class="bk-ghost" id="bk-ghost"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Acheté hors liste ? Mets-le dans le panier</button>
+        <button type="button" class="bk-ghost" id="bk-ghost"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Acheté hors liste ? Direct au panier</button>
         <form class="quick-add" id="bk-form" autocomplete="off" hidden>
           <input class="input" id="bk-input" placeholder="Ce que tu viens de prendre…" enterkeyhint="done" autocomplete="off" autocorrect="off">
           <button class="btn btn-primary" type="submit">Au panier</button>
         </form>
         <div id="bk-ac"></div>
       </div>
+      <div id="shop-list"></div>
       <div id="shop-foot"></div>
       <div id="shop-suggest"></div>
     </section>
@@ -433,7 +439,7 @@ body.has-cta .toast{bottom:calc(var(--tabbar-h) + var(--tabbar-gap) + env(safe-a
           <button class="menu-row" id="btn-import"><span>Importer une sauvegarde</span></button>
         </div>
       </div>
-      <p class="foot-note">Mon Stock V0.6</p>
+      <p class="foot-note">Mon Stock V0.7</p>
     </section>
   </main>
 </div>
@@ -1139,10 +1145,11 @@ function heroHTML(urgent){
   if (!n && !cook) return '';
   const chips = top.map(p => { const d = bestDLC(p); return `<button class="hero-chip${daysUntil(d) < 0 ? ' late' : ''}" data-pid="${esc(p.id)}">${esc(p.name)} · ${esc(dayLabel(d))}</button>`; }).join('')
     + (n > top.length ? `<button class="hero-chip" data-filter="urgent">+${n - top.length}</button>` : '');
+  const open = !n || L.heroOpen !== false, title = n ? `${n} ${plural(n, 'produit à finir', 'produits à finir')} vite` : 'Rien ne presse';
   return `<div class="hero">
-    <div><div class="hero-k"><span>${n ? `Dans les ${S.settings.warnDays} prochains jours` : 'Aucune date limite proche'}</span>${n ? '<button data-filter="urgent">Tout voir</button>' : ''}</div>
-    <h2 class="hero-t">${n ? `${n} ${plural(n, 'produit à finir', 'produits à finir')} vite` : 'Rien ne presse'}</h2></div>
-    ${n ? `<div class="hero-chips">${chips}</div>` : ''}
+    <div>${open ? `<div class="hero-k"><span>${n ? `Dans les ${S.settings.warnDays} prochains jours` : 'Aucune date limite proche'}</span>${n ? '<button data-filter="urgent">Tout voir</button>' : ''}</div>` : ''}
+    <h2 class="hero-h">${n ? `<button class="hero-t" data-hero aria-expanded="${open}"><span>${title}</span><span class="chev" aria-hidden="true">›</span></button>` : `<span class="hero-t">${title}</span>`}</h2></div>
+    ${n && open ? `<div class="hero-chips">${chips}</div>` : ''}
     ${cook ? `<button class="hero-btn" data-recipe>${COOK_SVG}Qu'est-ce qu'on cuisine ?</button>` : ''}
   </div>`;
 }
@@ -1186,8 +1193,15 @@ function renderStock(){
     const groups = new Map();
     g.forEach(p => { const r = rayonOf(p) || 'Autres'; if (!groups.has(r)) groups.set(r, []); groups.get(r).push(p); });
     const keys = [...groups.keys()].sort((a, b) => (a === 'Autres') - (b === 'Autres') || a.localeCompare(b, 'fr'));
+    // Rayons repliables : repliés d'office quand la zone est grande, le choix est gardé sur l'appareil
+    const defOpen = g.length <= 15, rk = r => `ray:${c.id}:${r}`;
+    const anyClosed = keys.some(r => !isUnfolded(rk(r), defOpen));
     const body = keys.length < 2 ? `<div class="list" style="margin-top:12px">${g.map(rowHTML).join('')}</div>`
-      : keys.map(r => `<div class="section-h"><span>${esc(r)}</span><span class="num muted">${groups.get(r).length}</span></div><div class="list">${groups.get(r).map(rowHTML).join('')}</div>`).join('');
+      : `<div class="fold-tools"><button class="link" data-foldray="${anyClosed ? 1 : 0}" data-zid="${esc(c.id)}">${anyClosed ? 'Tout déplier' : 'Tout replier'}</button></div>`
+        + keys.map(r => {
+          const items = groups.get(r), so = isUnfolded(rk(r), defOpen), nu = items.filter(p => urgentSet.has(p.id)).length;
+          return `<button class="ray-h" data-fold="${esc(rk(r))}" aria-expanded="${so}"><span class="chev" aria-hidden="true">›</span><span class="ray-l">${esc(r)}</span>${nu ? `<span class="tag warn">${nu} vite</span>` : ''}<span class="num muted">${items.length}</span></button>${so ? `<div class="list">${items.map(rowHTML).join('')}</div>` : ''}`;
+        }).join('');
     list.innerHTML = `${back}<div class="zone-head" style="background:${z.bg};color:${z.ink}"><h2>${esc(catLabel(c))}</h2><p>${g.length} ${plural(g.length, 'produit', 'produits')}${nUrg ? ` · ${nUrg} à finir vite` : ''}</p></div>${body}`;
     return;
   }
@@ -1414,8 +1428,6 @@ function addToBasket(text){
     else { it = p ? { id: uid(), prodId: p.id, qty: 1, checked: true, c: Date.now() } : { id: uid(), label: t, qty: 1, checked: true, c: Date.now() }; S.shoppingList.push(it); }
   });
   bk.open = it.id; renderShopping();
-  const el = document.querySelector(`#shop-list [data-bid="${it.id}"]`);
-  if (el) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   toast(`${p ? p.name : t} ajouté au panier`);
 }
 
@@ -1910,6 +1922,12 @@ function bindEvents(){
     if ((el = t.closest('[data-fold]'))){ L.fold[el.dataset.fold] = el.getAttribute('aria-expanded') !== 'true'; saveLocalPrefs(); renderStock(); return; }
     if ((el = t.closest('[data-foldall]'))){ const v = el.dataset.foldall === '1'; S.categories.forEach(c => { L.fold['cat:' + c.id] = v; }); saveLocalPrefs(); renderStock(); return; }
     if ((el = t.closest('[data-recipe]'))){ openRecipe(); return; }
+    if ((el = t.closest('[data-hero]'))){ L.heroOpen = el.getAttribute('aria-expanded') !== 'true'; saveLocalPrefs(); renderStock(); return; }
+    if ((el = t.closest('[data-foldray]'))){
+      const v = el.dataset.foldray === '1', zid = el.dataset.zid;
+      S.products.filter(p => total(p) > 0 && catOf(p) === zid).forEach(p => { L.fold[`ray:${zid}:${rayonOf(p) || 'Autres'}`] = v; });
+      saveLocalPrefs(); renderStock(); return;
+    }
     if ((el = t.closest('[data-zone]'))){ ui.filter = 'zone:' + el.dataset.zone; renderStock(); window.scrollTo(0, 0); return; }
     if ((el = t.closest('[data-filter]'))){ ui.filter = el.dataset.filter; renderStock(); window.scrollTo(0, 0); return; }
     if ((el = t.closest('[data-pid]'))){ openProduct(el.dataset.pid); return; }
