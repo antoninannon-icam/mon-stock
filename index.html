@@ -341,6 +341,12 @@ select.input{-webkit-appearance:auto;appearance:auto;padding-right:8px}
 .auth-title{font-size:32px;font-weight:800;letter-spacing:-.02em;margin:18px 0 0}
 .auth-sub{color:var(--ink-2);font-size:15.5px;margin-top:6px}
 .auth-form{margin-top:18px}
+.pw-wrap{position:relative}
+.pw-wrap .input{padding-right:52px}
+.pw-eye{position:absolute;right:2px;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;background:none;color:var(--ink-3);display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:10px}
+.pw-eye svg{width:21px;height:21px}
+.pw-eye[aria-pressed=true]{color:var(--accent)}
+.pw-eye[aria-pressed=true] .eye-off{display:none}
 .auth-err{color:var(--bad);font-size:14px;min-height:20px;margin:10px 0 4px}
 .auth-btn{height:50px;border-radius:14px;margin-top:4px}
 #auth-foyer .auth-btn{margin-top:22px}
@@ -483,7 +489,7 @@ body.has-cta .toast{bottom:calc(var(--tabbar-h) + var(--tabbar-gap) + env(safe-a
         <label class="label" for="auth-email">E-mail</label>
         <input class="input" id="auth-email" type="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" placeholder="toi@exemple.fr">
         <label class="label" for="auth-pass" style="margin-top:12px">Mot de passe</label>
-        <input class="input" id="auth-pass" type="password" autocomplete="current-password" placeholder="Ton mot de passe">
+        <div class="pw-wrap"><input class="input" id="auth-pass" type="password" autocomplete="current-password" placeholder="Ton mot de passe"><button type="button" class="pw-eye" id="auth-eye" aria-label="Afficher le mot de passe" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/><path class="eye-off" d="M4 4l16 16"/></svg></button></div>
         <p class="auth-err" id="auth-err" role="alert"></p>
         <button class="btn btn-primary btn-block auth-btn" id="auth-submit" type="submit">Se connecter</button>
       </form>
@@ -1928,6 +1934,7 @@ async function submitAuth(e){
   const err = $('#auth-err'), btn = $('#auth-submit');
   if (!email || !password){ err.textContent = 'Indique ton e-mail et ton mot de passe.'; return; }
   btn.disabled = true; err.textContent = '';
+  $('#auth-pass').type = 'password'; $('#auth-eye').setAttribute('aria-pressed', 'false');
   try {
     const r = authMode === 'up' ? await sb.auth.signUp({ email, password }) : await sb.auth.signInWithPassword({ email, password });
     if (r.error) throw r.error;
@@ -2237,6 +2244,12 @@ function bindEvents(){
   $('#btn-logout').addEventListener('click', logout);
   document.querySelectorAll('[data-auth-mode]').forEach(b => b.addEventListener('click', () => setAuthMode(b.dataset.authMode)));
   $('#auth-form').addEventListener('submit', submitAuth);
+  $('#auth-eye').addEventListener('click', () => {
+    const inp = $('#auth-pass'), show = inp.type === 'password';
+    inp.type = show ? 'text' : 'password';
+    const b = $('#auth-eye'); b.setAttribute('aria-pressed', show); b.setAttribute('aria-label', show ? 'Masquer le mot de passe' : 'Afficher le mot de passe');
+    inp.focus({ preventScroll: true });
+  });
   $('#af-create').addEventListener('click', createFoyer);
   $('#af-join').addEventListener('submit', joinFromSetup);
   $('#af-logout').addEventListener('click', async () => { try { await sb.auth.signOut(); } catch {} session = null; showAuth('login'); });
