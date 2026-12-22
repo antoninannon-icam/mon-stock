@@ -1,8 +1,8 @@
 {
-  // Configuration Cloudflare : le site est servi tel quel, sans étape de build
+  // Seul le dossier public/ est mis en ligne : le reste du dépôt n'est plus accessible
   "name": "mon-stock",
   "compatibility_date": "2026-12-12",
   "assets": {
-    "directory": "."
+    "directory": "./public"
   }
 }
